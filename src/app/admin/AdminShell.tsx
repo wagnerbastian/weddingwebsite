@@ -67,13 +67,13 @@ export default function AdminShell({
         },
         {
             // Page editors, in the order the pages appear in the public nav bar.
-            // Nav Cards and Q&A sit under Home Page and About Page because
+            // Nav Cards and Q&A sit under Home Page and Location because
             // that's where those sections render.
             title: 'Seiten',
             items: [
                 { href: '/admin/home', label: 'Startseite' },
                 { href: '/admin/nav-cards', label: 'Navigationskarten' },
-                { href: '/admin/about', label: 'Über uns' },
+                { href: '/admin/about', label: 'Location' },
                 { href: '/admin/faqs', label: 'Fragen & Antworten' },
                 { href: '/admin/timeline', label: 'Unsere Geschichte' },
                 { href: '/admin/wedding-party', label: 'Trauzeugen & Team' },

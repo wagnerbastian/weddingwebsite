@@ -143,7 +143,6 @@ function writeConfig(photos: PhotoRow[]) {
         rsvpDeadline: DEMO_RSVP_DEADLINE,
         countdownMode: 'days_only',
         homeHero: heroName(photos, 0),
-        aboutHero: heroName(photos, 1),
         footerHeroImage: heroName(photos, 2),
         venuePhoto: heroName(photos, 3),
         weddingLogo: '',
@@ -153,23 +152,12 @@ function writeConfig(photos: PhotoRow[]) {
         homeIntroBody: 'Nine years after standing in the wrong queue for the wrong film, we are doing this properly. '
             + 'The twelfth of June, a stone house outside Asheville, and everyone we like in one walled garden. '
             + 'There is a shuttle, there is a pizza van at midnight, and there is no seating plan drama we are willing to discuss.',
-        ourStoryTitle: ' ',
-        ourStoryBody: 'It started as a mix-up over cinema tickets and became the kind of thing where neither of us can '
-            + 'remember what the arrangement was before. There was a flat with no lift and a sofa that would not fit '
-            + 'through the door. There was a dog we went to "look at". There was a year in which Theo learned to cook '
-            + 'properly and Maya learned to make bread that does not need to be called rustic, and friends stopped '
-            + 'offering to bring anything. There was a two-hundred-kilometre walk on which, somewhere around day nine '
-            + 'and one memorable blister, we started talking about this. The proposal was supposed to involve a '
-            + 'restaurant and a speech. What it actually involved was a power cut, a torch and a kitchen floor, eleven '
-            + 'days early, which in hindsight was much more us.',
-        howWeMetTitle: 'How we met',
         ceremonyText: 'Four o\'clock on the lawn, or in the orangery if the weather has other ideas. Twenty minutes.',
         receptionText: 'Dinner at six in the ballroom, speeches at a quarter to eight, dancing until the band gives up. '
             + 'Shuttles run to both hotels until half past midnight.',
         timelineSubtitle: 'Nine years, abbreviated',
         photosSubtitle: 'Some of ours, and some of yours',
         weddingPartySubtitle: 'The people who got us here, and who will get us through the day',
-        aboutSubtitle: '',
         scheduleSubtitle: 'Everything, in order',
         registryPageSubtitle: '',
         roomBlockHotel: 'The Coppermill',

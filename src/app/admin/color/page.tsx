@@ -207,7 +207,7 @@ export default function AdminColorSettings() {
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                             {[
                                 { key: 'home', label: 'Start' },
-                                { key: 'about', label: 'Über uns' },
+                                { key: 'about', label: 'Start – Infos & FAQ' },
                                 { key: 'ourStory', label: 'Unsere Geschichte' },
                                 { key: 'weddingParty', label: 'Trauzeugen & Team' },
                                 { key: 'schedule', label: 'Ablauf' },
