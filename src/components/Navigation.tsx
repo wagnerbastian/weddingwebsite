@@ -5,11 +5,6 @@ import Image from 'next/image';
 import { useState, useEffect, useRef, CSSProperties, MouseEvent as ReactMouseEvent } from 'react';
 import { usePathname } from 'next/navigation';
 
-// Height the fixed nav island occupies (12px top offset + 68px tall). Content
-// scrolled to sits below this, so scrollspy detection starts here too — the
-// same offset HeroCollapse uses when it scrolls to #about.
-const NAV_OFFSET = 88;
-
 interface NavigationProps {
     brideName?: string;
     groomName?: string;
@@ -43,7 +38,6 @@ export default function Navigation({
     const logoRef  = useRef<HTMLDivElement>(null);
     const linksRef = useRef<HTMLDivElement>(null);
     const pathname = usePathname();
-    const [aboutInView, setAboutInView] = useState(false);
 
     // All pages: full banner at top, island when scrolled.
     const island = scrolled;
@@ -92,32 +86,8 @@ export default function Navigation({
         setIsOpen(false);
     }, [pathname]);
 
-    // Track whether the #about section is visible so we can highlight the About nav link.
-    //
-    // Watches a thin band just under the fixed nav rather than a share of the
-    // section. It used to be `threshold: 0.2`, but #about is the whole content
-    // region below the intro — Venue, FAQ, the nav cards — thousands of px tall, so landing
-    // on it makes visible only (viewportHeight - NAV_OFFSET) / 4000 of it.
-    // That clears 0.2 solely on viewports taller than ~890px: the link
-    // highlighted on a 1440p screen and silently stayed dark on 1080p, and the
-    // cutoff moved whenever anyone edited an FAQ. Whether the section spans a
-    // fixed band depends on neither the section's height nor the viewport's.
-    useEffect(() => {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        if (pathname !== '/') { setAboutInView(false); return; }
-        const el = document.getElementById('about');
-        if (!el) return;
-        const observer = new IntersectionObserver(
-            ([entry]) => setAboutInView(entry.isIntersecting),
-            { rootMargin: `-${NAV_OFFSET}px 0px -70% 0px`, threshold: 0 }
-        );
-        observer.observe(el);
-        return () => observer.disconnect();
-    }, [pathname]);
-
     const allLinks = [
         { href: '/', label: 'Start' },
-        { href: '/#about', label: 'Über uns' },
         { href: '/our-story', label: 'Unsere Geschichte' },
         { href: '/wedding-party', label: 'Trauzeugen & Team' },
         { href: '/schedule', label: 'Ablauf' },
@@ -125,7 +95,7 @@ export default function Navigation({
         { href: '/registry', label: 'Wunschliste' },
         { href: '/rsvp', label: 'Rückmeldung' },
     ];
-    const basicModePages = ['/', '/#about', '/our-story', '/photos'];
+    const basicModePages = ['/', '/our-story', '/photos'];
     const links = (basicMode && !isAdmin
         ? allLinks.filter(l => basicModePages.includes(l.href))
         : allLinks
@@ -133,26 +103,18 @@ export default function Navigation({
      .filter(l => isAdmin || !hiddenPaths.has(l.href));
 
     // Nav link click side-effects.
-    //  • Home            → reset the hero back to the full slideshow
-    //  • About, on home  → play the collapse animation, pause, glide to #about
-    //  • About, elsewhere→ let the /#about link through; HeroCollapse teleports
+    //  • Home → reset the hero back to the full slideshow
     const onNavClick = (href: string) => (e: ReactMouseEvent) => {
         if (href === '/') {
             // Already home: swallow the click so Next doesn't snap the page to
             // the top — HeroCollapse glides there and replays the hero instead.
             if (pathname === '/') e.preventDefault();
             window.dispatchEvent(new CustomEvent('hero-reset'));
-            return;
-        }
-        if (href === '/#about' && pathname === '/') {
-            e.preventDefault();
-            window.dispatchEvent(new CustomEvent('hero-to-about'));
         }
     };
 
     const isActive = (href: string) => {
-        if (href === '/#about') return aboutInView;
-        if (href === '/') return pathname === '/' && !aboutInView;
+        if (href === '/') return pathname === '/';
         return pathname?.startsWith(href);
     };
 

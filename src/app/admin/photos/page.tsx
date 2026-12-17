@@ -35,7 +35,7 @@ interface Photo {
 
 interface SortablePhotoProps {
     photo: Photo;
-    onSetHero: (type: 'homeHero' | 'aboutHero' | 'footerHeroImage' | 'weddingLogo' | 'venuePhoto', filename: string) => void;
+    onSetHero: (type: 'homeHero' | 'footerHeroImage' | 'weddingLogo' | 'venuePhoto', filename: string) => void;
     onDelete: (id: number) => void;
     onToggleHeart: (id: number, hearted: boolean) => void;
     onEdit: (photo: Photo) => void;
@@ -122,12 +122,6 @@ function SortablePhoto({ photo, onSetHero, onDelete, onToggleHeart, onEdit, onOp
                         Als Titelbild (Start)
                     </button>
                     <button
-                        onClick={(e) => { e.stopPropagation(); onSetHero('aboutHero', photo.filename); }}
-                        className="text-xs bg-white/10 hover:bg-white/20 text-white py-1.5 px-3 rounded-lg border border-white/30 shadow-md hover:shadow-lg transition-all duration-300"
-                    >
-                        Als Titelbild (Über uns)
-                    </button>
-                    <button
                         onClick={(e) => { e.stopPropagation(); onSetHero('footerHeroImage', photo.filename); }}
                         className="text-xs bg-white/10 hover:bg-white/20 text-white py-1.5 px-3 rounded-lg border border-white/30 shadow-md hover:shadow-lg transition-all duration-300"
                     >
@@ -171,7 +165,7 @@ function SortablePhoto({ photo, onSetHero, onDelete, onToggleHeart, onEdit, onOp
 export default function AdminPhotos() {
     const [photos, setPhotos] = useState<Photo[]>([]);
     const [uploading, setUploading] = useState(false);
-    const [siteConfig, setSiteConfig] = useState({ homeHero: '', aboutHero: '', footerHeroImage: '', weddingLogo: '', venuePhoto: '' });
+    const [siteConfig, setSiteConfig] = useState({ homeHero: '', footerHeroImage: '', weddingLogo: '', venuePhoto: '' });
     const [editingPhoto, setEditingPhoto] = useState<Photo | null>(null);
     const [editForm, setEditForm] = useState({ title: '', description: '' });
     const [photosSubtitle, setPhotosSubtitle] = useState('Momente von unserem gemeinsamen Weg.');
@@ -387,7 +381,7 @@ export default function AdminPhotos() {
         }
     };
 
-    const setHero = async (type: 'homeHero' | 'aboutHero' | 'footerHeroImage' | 'weddingLogo' | 'venuePhoto', filename: string) => {
+    const setHero = async (type: 'homeHero' | 'footerHeroImage' | 'weddingLogo' | 'venuePhoto', filename: string) => {
         try {
             const res = await fetch('/api/admin/site-config', {
                 method: 'POST',
@@ -396,7 +390,7 @@ export default function AdminPhotos() {
             });
             if (res.ok) {
                 setSiteConfig(prev => ({ ...prev, [type]: filename }));
-                const heroName = type === 'homeHero' ? 'Titelbild der Startseite' : type === 'aboutHero' ? 'Titelbild von „Über uns“' : type === 'footerHeroImage' ? 'Titelbild am Seitenende' : type === 'weddingLogo' ? 'Hochzeitslogo' : 'Location-Foto';
+                const heroName = type === 'homeHero' ? 'Titelbild der Startseite' : type === 'footerHeroImage' ? 'Titelbild am Seitenende' : type === 'weddingLogo' ? 'Hochzeitslogo' : 'Location-Foto';
                 alert(`${heroName} aktualisiert`);
             }
         } catch (err) {
@@ -436,9 +430,8 @@ export default function AdminPhotos() {
         }
     };
 
-    const heroButtons: { type: 'homeHero' | 'aboutHero' | 'footerHeroImage' | 'weddingLogo' | 'venuePhoto'; label: string }[] = [
+    const heroButtons: { type: 'homeHero' | 'footerHeroImage' | 'weddingLogo' | 'venuePhoto'; label: string }[] = [
         { type: 'homeHero', label: 'Titelbild Start' },
-        { type: 'aboutHero', label: 'Titelbild Über uns' },
         { type: 'footerHeroImage', label: 'Titelbild Seitenende' },
         { type: 'weddingLogo', label: 'Hochzeitslogo' },
         { type: 'venuePhoto', label: 'Location-Foto' },
@@ -538,14 +531,6 @@ export default function AdminPhotos() {
                         {siteConfig.homeHero ? (
                             <div className="h-20 w-32 bg-gray-200 mt-1 relative rounded-lg overflow-hidden shadow-md">
                                 <img src={`/api/photos/${siteConfig.homeHero}?w=320`} alt="Titelbild Start" className="h-full w-full object-cover" />
-                            </div>
-                        ) : <div className="h-20 w-32 bg-gray-200 mt-1 flex items-center justify-center text-xs rounded-lg">Keins</div>}
-                    </div>
-                    <div>
-                        <span className="text-xs font-bold text-gray-500 uppercase">Über uns</span>
-                        {siteConfig.aboutHero ? (
-                            <div className="h-20 w-32 bg-gray-200 mt-1 relative rounded-lg overflow-hidden shadow-md">
-                                <img src={`/api/photos/${siteConfig.aboutHero}?w=320`} alt="Titelbild Über uns" className="h-full w-full object-cover" />
                             </div>
                         ) : <div className="h-20 w-32 bg-gray-200 mt-1 flex items-center justify-center text-xs rounded-lg">Keins</div>}
                     </div>

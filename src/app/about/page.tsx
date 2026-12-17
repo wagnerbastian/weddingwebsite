@@ -1,6 +1,7 @@
 import { redirect } from 'next/navigation';
 
-// About content has moved to the home page — scroll to #about
+// There is no "Über uns" page or section any more. The route stays so that old
+// links and bookmarks still land somewhere: on the start page.
 export default function AboutPage() {
-    redirect('/#about');
+    redirect('/');
 }

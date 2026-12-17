@@ -11,12 +11,17 @@ All notable changes to this project are documented here, newest at the top.
 > renders those three as coloured badges. Bump the patch on every deploy, the minor when
 > asked. Entries predating this convention carry a date but no time.
 
-## v0.10.9 — [Unreleased] Startseite ohne „Über uns“ und „Wie wir uns kennengelernt haben“ (`claude/awesome-lamport-2gtaaz`, 2026-12-17 11:12)
+## v0.10.9 — [Released] Startseite ohne „Über uns“ und „Wie wir uns kennengelernt haben“ (`claude/awesome-lamport-2gtaaz`, 2026-12-17 11:39)
 
 ### Changed
 - **Die Startseite zeigt die Abschnitte „Über uns“ und „Wie wir uns kennengelernt haben“ nicht mehr** — weder die Überschrift mit dem Untertitel noch den Text mit dem Paarfoto. Nach dem Countdown folgen jetzt direkt die Location, die Infos & FAQ und die Navigationskarten.
-- Der Anker `id="about"` bleibt am Inhaltsbereich unter dem Countdown: Die Hero-Animation gleitet weiter dorthin, der Menüpunkt „Über uns“ und der Redirect von `/about` funktionieren weiter und landen jetzt bei der Location. Im Basismodus ohne Location landen sie bei den Navigationskarten.
-- Die Texte und das Foto (`ourStoryTitle`, `howWeMetTitle`, `ourStoryBody`, `aboutHero` in `site.json`) bleiben gespeichert, werden aber nirgends mehr angezeigt.
+- **Der Menüpunkt „Über uns“ ist weg**, in der Navigation am Rechner und am Handy ebenso wie im Vorab-Modus, der jetzt Start, Unsere Geschichte und Fotos zeigt. „Start“ bleibt auf der Startseite durchgehend markiert. Der alte Link `/about` leitet auf die Startseite um.
+- Der Anker `id="about"` bleibt am Inhaltsbereich unter dem Countdown, weil die Hero-Animation dorthin gleitet und ein Link mit `/#about` dort landet, bei der Location.
+- **Admin → Seiten → „Location“** (früher „Über uns“, die Adresse `/admin/about` bleibt): Die Felder für Überschrift, Titel und Text der Geschichte sind entfernt, ebenso der Untertitel einer Navigationskarte „Über uns“, die es auf der Startseite nicht mehr gibt. Es bleiben Beschreibung und Adresse der Location sowie die Texte für Trauung und Empfang.
+- **Admin → Fotos**: Der Knopf „Als Titelbild (Über uns)“ und die Vorschau „Über uns“ unter „Aktuelle Titelbilder“ sind entfernt.
+- **Admin → Bald verfügbar**: der Schalter „Über uns“ ist entfernt, die Erklärungen zum Vorab-Modus nennen die Seite nicht mehr. Schon gespeicherte Einstellungen für `/about` bleiben in der Datenbank liegen und wirken nirgends.
+- **Admin → Farben**: Die Hintergrundfarbe „Über uns“ heißt jetzt „Start – Infos & FAQ“; sie färbt wie bisher das Band mit den Fragen.
+- Die Werte `ourStoryTitle`, `howWeMetTitle`, `ourStoryBody`, `aboutHero` und `aboutSubtitle` bleiben in `site.json` gespeichert, werden aber nirgends mehr gelesen oder angezeigt; sie stehen nicht mehr im Typ `SiteConfig` und die Demo schreibt sie nicht mehr.
 
 ## v0.10.8 — [Unreleased] Menüwahl in der Rückmeldung (`ccr-faf6fedc-dn5rkl`, 2026-10-24 20:54)
 

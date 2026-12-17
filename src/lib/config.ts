@@ -46,7 +46,6 @@ export interface SiteConfig {
     homeHeadline?: string;
     homeIntroTitle?: string;
     homeIntroBody?: string;
-    aboutHero?: string;
     brideName: string;
     groomName: string;
     weddingDate: string;
@@ -70,10 +69,7 @@ export interface SiteConfig {
     accentColor?: string;
     accentLightColor?: string;
     accentDarkColor?: string;
-    // About Page
-    ourStoryTitle?: string;
-    howWeMetTitle?: string; // Editable "How We Met" title
-    ourStoryBody?: string;
+    // Location
     venueDescription?: string;
     venueAddress?: string;
     venuePhoto?: string;
@@ -103,7 +99,6 @@ export interface SiteConfig {
     // Page Subtitles
     timelineSubtitle?: string;
     photosSubtitle?: string;
-    aboutSubtitle?: string;
     scheduleSubtitle?: string;
     registryPageSubtitle?: string;
     rsvpSubtitle?: string;

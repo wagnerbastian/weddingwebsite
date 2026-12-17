@@ -13,7 +13,6 @@ interface WipToggle {
 
 const publicPages = [
   { path: '/', label: 'Start' },
-  { path: '/about', label: 'Über uns' },
   { path: '/our-story', label: 'Unsere Geschichte' },
   { path: '/wedding-party', label: 'Trauzeugen & Team' },
   { path: '/schedule', label: 'Ablauf' },
@@ -183,7 +182,6 @@ export default function WipControlPage() {
               <p className="text-sm font-medium text-gray-800 mb-2">Wenn aktiviert, sehen Besucher nur:</p>
               <ul className="text-sm text-gray-700 space-y-1 ml-4">
                 <li>• <strong>Start</strong> – die komplette Startseite</li>
-                <li>• <strong>Über uns</strong> – nur den Einleitungsabschnitt (Details & Fragen bleiben verborgen)</li>
                 <li>• <strong>Unsere Geschichte</strong> – euren Zeitstrahl</li>
                 <li>• <strong>Fotos</strong> – die Fotogalerie</li>
               </ul>
@@ -205,7 +203,7 @@ export default function WipControlPage() {
                       </span>
                     </div>
                     <p className="text-xs text-gray-600">
-                      Ort der Location auf der Startseite und Location-Abschnitt auf „Über uns“ anzeigen
+                      Ort der Location im Titelbild und den Abschnitt „Die Location“ auf der Startseite anzeigen
                     </p>
                   </div>
                   <button
