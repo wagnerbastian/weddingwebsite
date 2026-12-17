@@ -11,6 +11,13 @@ All notable changes to this project are documented here, newest at the top.
 > renders those three as coloured badges. Bump the patch on every deploy, the minor when
 > asked. Entries predating this convention carry a date but no time.
 
+## v0.10.9 — [Unreleased] Startseite ohne „Über uns“ und „Wie wir uns kennengelernt haben“ (`claude/awesome-lamport-2gtaaz`, 2026-12-17 11:12)
+
+### Changed
+- **Die Startseite zeigt die Abschnitte „Über uns“ und „Wie wir uns kennengelernt haben“ nicht mehr** — weder die Überschrift mit dem Untertitel noch den Text mit dem Paarfoto. Nach dem Countdown folgen jetzt direkt die Location, die Infos & FAQ und die Navigationskarten.
+- Der Anker `id="about"` bleibt am Inhaltsbereich unter dem Countdown: Die Hero-Animation gleitet weiter dorthin, der Menüpunkt „Über uns“ und der Redirect von `/about` funktionieren weiter und landen jetzt bei der Location. Im Basismodus ohne Location landen sie bei den Navigationskarten.
+- Die Texte und das Foto (`ourStoryTitle`, `howWeMetTitle`, `ourStoryBody`, `aboutHero` in `site.json`) bleiben gespeichert, werden aber nirgends mehr angezeigt.
+
 ## v0.10.8 — [Unreleased] Menüwahl in der Rückmeldung (`ccr-faf6fedc-dn5rkl`, 2026-10-24 20:54)
 
 „Ich möchte für die Rückmeldung auch das Essen auswählen lassen, damit wir die Info auch haben.“ — SEAT-1 aus dem Parking Lot; Konzept in `docs/rsvp-menuewahl-konzept.md`, Mockup in `docs/mockups/rsvp-menuewahl.html`.

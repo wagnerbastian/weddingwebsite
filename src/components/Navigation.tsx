@@ -95,8 +95,8 @@ export default function Navigation({
     // Track whether the #about section is visible so we can highlight the About nav link.
     //
     // Watches a thin band just under the fixed nav rather than a share of the
-    // section. It used to be `threshold: 0.2`, but #about is the whole About
-    // region — header, How We Met, Venue, FAQ — around 4000px tall, so landing
+    // section. It used to be `threshold: 0.2`, but #about is the whole content
+    // region below the intro — Venue, FAQ, the nav cards — thousands of px tall, so landing
     // on it makes visible only (viewportHeight - NAV_OFFSET) / 4000 of it.
     // That clears 0.2 solely on viewports taller than ~890px: the link
     // highlighted on a 1440p screen and silently stayed dark on 1080p, and the
