@@ -328,9 +328,9 @@ async function seedGuests() {
         const attending = guest.rsvp_status === 'attending';
         await pool.query(
             `INSERT INTO rsvps
-             (guest_name, email, phone, attending, number_of_guests, message, dietary_restrictions)
-             VALUES ($1,$2,$3,$4,$5,$6,$7)`,
-            [guest.guest_name, guest.email ?? 'demo@example.com', guest.phone,
+             (guest_name, attending, number_of_guests, message, dietary_restrictions)
+             VALUES ($1,$2,$3,$4,$5)`,
+            [guest.guest_name,
                 attending,
                 // The headcount is the people actually coming, not the party's size.
                 attending ? 1 + guest.party_members.filter((m) => m.attending).length : 0,

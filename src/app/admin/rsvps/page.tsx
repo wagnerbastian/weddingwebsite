@@ -27,8 +27,6 @@ interface RSVP {
     id: number;
     guest_name: string;
     plus_one_name?: string;
-    email: string;
-    phone: string;
     // null = no reply: a row that only holds a household's dietary answers (the
     // guest list editor creates one for a household that has not answered).
     attending: boolean | null;
@@ -1517,8 +1515,6 @@ export default function RSVPDashboard() {
                                                                 Nicht in der Gästeliste
                                                             </span>
                                                         )}
-                                                        <div className="text-xs text-gray-400 truncate">{rsvp.email}</div>
-                                                        {rsvp.phone && <div className="text-xs text-gray-400 truncate">{rsvp.phone}</div>}
                                                     </td>
                                                     <td className="px-6 py-4 whitespace-nowrap">
                                                         <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${rsvp.attending ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>

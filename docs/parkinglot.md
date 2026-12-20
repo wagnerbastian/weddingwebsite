@@ -13,7 +13,7 @@ and are not repeated here.
 
 | # | Area | Item | Why it's parked | Effort |
 |---|---|---|---|---|
-| B-17 | Public API | `guest-verification` returns email/phone to anyone who types a matching name | Design call — the form prefills from it | S |
+| ~~B-17~~ | ~~Public API~~ | ~~`guest-verification` returns email/phone to anyone who types a matching name~~ | **Shipped v0.10.10** — the RSVP form no longer asks for either, so the route stopped returning them | — |
 | B-31 | Finance | Deleting a budget line cascades away its installment schedule | Design call — arguably correct | S |
 | ~~B-44~~ | ~~Honeymoon~~ | ~~Excursions are removed by flag; stays are archived~~ | **Shipped v0.9.48** — excursions archive into a Removed bucket, exactly as stays do | — |
 | B-32 | Finance UI | `finances/ui.tsx` `Modal` is not portalled; site nav may paint over dialog titles | Needs a visual check first | S |
@@ -79,14 +79,6 @@ plus `floor_plan_walls` (the canvas already has all of it) and add it as a third
 "What to include" option. **Parked because:** it is a separate renderer, not a
 variant of the sheet — React Flow's DOM does not print, so the SVG has to be
 drawn from the data rather than captured from the canvas.
-
-### B-17 — Verification returns contact details
-`POST /api/guest-verification` answers a matching name with the guest's email and
-phone so the RSVP form can prefill them. Anyone who can guess a name on the list
-gets those two fields. **Options:** (a) drop `email`/`phone` from the response —
-`existingRsvp` already prefills them for returning guests, so only a *first*
-RSVP loses the prefill; (b) keep them but require a second factor such as an
-invitation code printed on the card. (a) is a five-line change; (b) is a feature.
 
 ### B-31 — Schedule rows cascade with their budget line
 `finance_schedule.item_id` is `ON DELETE CASCADE` while `finance_purchases` is
