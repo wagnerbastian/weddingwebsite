@@ -17,8 +17,6 @@ interface PartyMember {
 interface VerifiedGuest {
     name: string;
     party_size: number;
-    email?: string | null;
-    phone?: string | null;
     party_members?: PartyMember[];
 }
 
@@ -26,8 +24,6 @@ interface ExistingRsvp {
     id?: number | null;
     attending?: boolean | null;
     guestCount?: number;
-    email?: string | null;
-    phone?: string | null;
     dietaryRestrictions?: DietaryEntry[] | null;
     message?: string | null;
 }
@@ -156,8 +152,6 @@ export default function RSVPForm({ coupleNames = '', roomBlockHotel = '', roomBl
 
     const [formData, setFormData] = useState({
         guestName: '',
-        email: '',
-        phone: '',
         attending: 'yes',
         message: '',
     });
@@ -207,8 +201,6 @@ export default function RSVPForm({ coupleNames = '', roomBlockHotel = '', roomBl
 
                 setFormData({
                     guestName: data.guest.name,
-                    email: data.existingRsvp?.email || data.guest.email || '',
-                    phone: data.existingRsvp?.phone || data.guest.phone || '',
                     attending: answered ? (answered.attending ? 'yes' : 'no') : 'yes',
                     message: data.existingRsvp?.message || '',
                 });
@@ -339,8 +331,6 @@ export default function RSVPForm({ coupleNames = '', roomBlockHotel = '', roomBl
                 ...(prev || {}),
                 id: data.id ?? prev?.id ?? null,
                 attending: formData.attending === 'yes',
-                email: formData.email,
-                phone: formData.phone,
                 message: formData.message,
                 guestCount,
                 dietaryRestrictions,
@@ -558,35 +548,17 @@ export default function RSVPForm({ coupleNames = '', roomBlockHotel = '', roomBl
                 </div>
             </div>
 
-            {/* Contact info */}
-            <div className="grid grid-cols-1 gap-y-4 gap-x-4 sm:grid-cols-2">
-                <div className="sm:col-span-2">
-                    <label htmlFor="email" className="block text-sm font-medium text-gray-700 ml-1">E-Mail *</label>
-                    <input
-                        type="email" name="email" id="email" required
-                        value={formData.email} onChange={handleChange}
-                        className="mt-1 appearance-none block w-full px-4 py-3 border border-gray-300 rounded-2xl shadow-sm placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-accent focus:border-accent sm:text-sm transition-shadow"
-                    />
-                </div>
-                <div>
-                    <label htmlFor="phone" className="block text-sm font-medium text-gray-700 ml-1">Telefon *</label>
-                    <input
-                        type="tel" name="phone" id="phone" required
-                        value={formData.phone} onChange={handleChange}
-                        className="mt-1 appearance-none block w-full px-4 py-3 border border-gray-300 rounded-2xl shadow-sm placeholder-gray-400 text-gray-900 focus:outline-none focus:ring-accent focus:border-accent sm:text-sm transition-shadow"
-                    />
-                </div>
-                <div>
-                    <label htmlFor="attending" className="block text-sm font-medium text-gray-700 ml-1">Kommt ihr zur Feier? *</label>
-                    <select
-                        id="attending" name="attending" required
-                        value={formData.attending} onChange={handleChange}
-                        className="mt-1 block w-full pl-4 pr-10 py-3 text-base border-gray-300 text-gray-900 focus:outline-none focus:ring-accent focus:border-accent sm:text-sm rounded-2xl transition-shadow"
-                    >
-                        <option value="yes">Wir kommen sehr gern</option>
-                        <option value="no">Leider können wir nicht kommen</option>
-                    </select>
-                </div>
+            {/* Attendance */}
+            <div>
+                <label htmlFor="attending" className="block text-sm font-medium text-gray-700 ml-1">Kommt ihr zur Feier? *</label>
+                <select
+                    id="attending" name="attending" required
+                    value={formData.attending} onChange={handleChange}
+                    className="mt-1 block w-full pl-4 pr-10 py-3 text-base border-gray-300 text-gray-900 focus:outline-none focus:ring-accent focus:border-accent sm:text-sm rounded-2xl transition-shadow"
+                >
+                    <option value="yes">Wir kommen sehr gern</option>
+                    <option value="no">Leider können wir nicht kommen</option>
+                </select>
             </div>
 
             {/* Per-member cards */}

@@ -74,7 +74,7 @@ export async function PUT(request: Request) {
         const entries = carryMeals(checked, null);
 
         const household = await client.query(
-            `SELECT email, phone, rsvp_status FROM guest_list
+            `SELECT rsvp_status FROM guest_list
               WHERE ${cleanNameSql('guest_name')} = ${cleanNameSql('$1::text')}
               ORDER BY id ASC LIMIT 1`,
             [guest_name],
@@ -82,12 +82,11 @@ export async function PUT(request: Request) {
         if (household.rows.length === 0) {
             return NextResponse.json({ error: 'Gast nicht gefunden' }, { status: 404 });
         }
-        const { email, phone, rsvp_status } = household.rows[0];
-        const attending = attendingFromStatus(rsvp_status);
+        const attending = attendingFromStatus(household.rows[0].rsvp_status);
         await client.query(
-            `INSERT INTO rsvps (guest_name, email, phone, attending, number_of_guests, dietary_restrictions, message)
-             VALUES ($1, $2, $3, $4, $5, $6::jsonb, '')`,
-            [guest_name.trim(), email ?? '', phone ?? '', attending, attending === true ? entries.length : 0, JSON.stringify(entries)],
+            `INSERT INTO rsvps (guest_name, attending, number_of_guests, dietary_restrictions, message)
+             VALUES ($1, $2, $3, $4::jsonb, '')`,
+            [guest_name.trim(), attending, attending === true ? entries.length : 0, JSON.stringify(entries)],
         );
         return NextResponse.json({ success: true, created: true });
     } catch (error) {

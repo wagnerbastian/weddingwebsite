@@ -68,8 +68,6 @@ export async function POST(request: Request) {
           id: rsvp.id,
           attending: rsvp.attending,
           guestCount: rsvp.number_of_guests,
-          email: rsvp.email,
-          phone: rsvp.phone,
           dietaryRestrictions: rsvp.dietary_restrictions,
           message: rsvp.message,
         };
@@ -80,8 +78,6 @@ export async function POST(request: Request) {
         guest: {
           name: guest.guest_name,
           party_size: guest.party_size,
-          email: guest.email,
-          phone: guest.phone,
           party_members: guest.party_members || [],
         },
         // Lets the form greet whoever actually signed in, so a plus-one isn't

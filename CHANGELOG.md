@@ -11,6 +11,22 @@ All notable changes to this project are documented here, newest at the top.
 > renders those three as coloured badges. Bump the patch on every deploy, the minor when
 > asked. Entries predating this convention carry a date but no time.
 
+## v0.10.10 — [Released] Rückmeldung ohne E-Mail und Telefon (`claude/festive-einstein-w7skv7`, 2026-12-20 10:51)
+
+„Die E-Mail und Handynummer bei der Rückmeldung brauchen wir nicht.“
+
+### Changed
+- **Das Rückmeldeformular fragt nicht mehr nach E-Mail und Telefon.** Es bleiben die Frage „Kommt ihr zur Feier?“, die Karten für die Personen der Gruppe und die Nachricht. Die Frage nach der Teilnahme steht jetzt allein in voller Breite.
+- **Der Server verlangt und speichert beides nicht mehr.** Schickt eine noch offene, ältere Seite die Felder trotzdem mit, werden sie ignoriert, die Rückmeldung wird ohne sie gespeichert.
+- **Die Bestätigungsmail an den Gast entfällt**, denn ohne Adresse gibt es kein Ziel. Die Bestätigung ist die Seite nach dem Absenden. Die Benachrichtigung an das Brautpaar (`NOTIFICATION_EMAIL`) bleibt, nur ohne die Zeilen „E-Mail“ und „Telefon“.
+- **Admin → Rückmeldungen**: Unter dem Namen in der Tabelle stehen keine Kontaktdaten mehr. E-Mail und Telefon pflegt ihr weiter in der Gästeliste, dort ändert sich nichts.
+- Die Demo schreibt keine Kontaktdaten mehr in ihre Rückmeldungen.
+- `database/init.sql` hebt `NOT NULL` von `rsvps.email` auf (idempotent, läuft bei jedem Start). Ohne das hätte die Datenbank jede neue Rückmeldung abgelehnt. Die Spalten `email` und `phone` bleiben bestehen, ältere Rückmeldungen behalten ihre Angaben.
+
+### Fixed
+- **Eine Rückmeldung überschreibt nicht mehr die Kontaktdaten der Gästeliste.** Bisher ersetzte jede Zusage und Absage die in der Gästeliste hinterlegte E-Mail und Telefonnummer durch das, was im Formular stand, auch durch einen Tippfehler.
+- **B-17 geschlossen:** Die Namensprüfung (`/api/guest-verification`) gibt E-Mail und Telefon nicht mehr zurück. Bisher bekam sie jeder, der einen Namen von der Gästeliste eintippte.
+
 ## v0.10.9 — [Released] Startseite ohne „Über uns“ und „Wie wir uns kennengelernt haben“ (`claude/awesome-lamport-2gtaaz`, 2026-12-17 11:39)
 
 ### Changed

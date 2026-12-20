@@ -65,6 +65,11 @@ ALTER TABLE rsvps ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT NOW();
 -- reply". Everything that counts replies or guests leaves those rows out.
 -- (Idempotent: dropping NOT NULL from a column that has none is a no-op.)
 ALTER TABLE rsvps ALTER COLUMN attending DROP NOT NULL;
+-- The RSVP form no longer asks for an email or a phone number (v0.10.10), so a
+-- reply is written without them. The columns stay — old replies keep theirs —
+-- but `email` was NOT NULL from the first schema and would refuse every new row.
+-- (Idempotent, like the line above.)
+ALTER TABLE rsvps ALTER COLUMN email DROP NOT NULL;
 -- Per-page "hidden from the nav" flag, added with the WIP controls. Lives here
 -- and only here: /api/wip-status, the dashboard and the toggles route each used
 -- to run this ALTER on every request, and an ALTER takes an ACCESS EXCLUSIVE

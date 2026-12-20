@@ -7,30 +7,8 @@ import {
     type DietaryEntry, type RsvpMenu,
 } from '@/lib/dietary';
 
-/**
- * Escape a value before it goes into an HTML email body.
- *
- * The confirmation email interpolated the guest's own typed name straight into
- * markup. The form sends that email to whatever address was entered, so anyone
- * could have used the RSVP form to deliver a wedding-branded email carrying
- * markup of their choosing to a third party. The name is the only free-text
- * field that reaches the HTML version — the notification to the couple is plain
- * text — but the fix belongs at the boundary, not in a note about which fields
- * happen to be safe today.
- */
-function escapeHtml(value: string): string {
-    return value
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-}
-
 interface RsvpInput {
     guestName: string;
-    email: string;
-    phone: string;
     attending: boolean;
     guestCount: number;
     /** One answer per attending person, checked; null when the form sent none. */
@@ -48,13 +26,8 @@ function parseInput(body: unknown, menu: RsvpMenu): RsvpInput | string {
     if (!body || typeof body !== 'object') return 'Ungültige Anfrage';
     const b = body as Record<string, unknown>;
     const guestName = typeof b.guestName === 'string' ? b.guestName.trim() : '';
-    const email = typeof b.email === 'string' ? b.email.trim() : '';
-    const phone = typeof b.phone === 'string' ? b.phone.trim() : '';
-    if (!guestName || !email || !phone || typeof b.attending !== 'boolean') {
-        return 'Pflichtfelder fehlen';
-    }
-    if (guestName.length > 255 || email.length > 255 || phone.length > 50) return 'Ein Feld ist zu lang';
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'Diese E-Mail-Adresse scheint nicht zu stimmen';
+    if (!guestName || typeof b.attending !== 'boolean') return 'Pflichtfelder fehlen';
+    if (guestName.length > 255) return 'Ein Feld ist zu lang';
 
     const rawCount = Number(b.guestCount);
     const guestCount = Number.isInteger(rawCount) && rawCount >= 0 ? rawCount : (b.attending ? 1 : 0);
@@ -78,7 +51,7 @@ function parseInput(body: unknown, menu: RsvpMenu): RsvpInput | string {
         })
         : null;
 
-    return { guestName, email, phone, attending: b.attending, guestCount, entries, message, resolvedMembers };
+    return { guestName, attending: b.attending, guestCount, entries, message, resolvedMembers };
 }
 
 /**
@@ -125,7 +98,7 @@ async function saveRsvp(input: RsvpInput): Promise<{ id: number; isUpdate: boole
         let id: number;
         const isUpdate = existing.rows.length > 0;
         // A dish the form did not speak to (the menu was off) is kept from the
-        // row being replaced, so editing a phone number never loses a meal.
+        // row being replaced, so editing the message never loses a meal.
         const entries = input.entries
             ? carryMeals(input.entries, isUpdate ? existing.rows[0].dietary_restrictions : null)
             : null;
@@ -134,27 +107,29 @@ async function saveRsvp(input: RsvpInput): Promise<{ id: number; isUpdate: boole
             id = existing.rows[0].id;
             await client.query(
                 `UPDATE rsvps
-                    SET email = $1, phone = $2, attending = $3, number_of_guests = $4,
-                        dietary_restrictions = $5, message = $6, updated_at = NOW()
-                  WHERE id = $7`,
-                [input.email, input.phone, input.attending, count, dietaryJson, input.message, id],
+                    SET attending = $1, number_of_guests = $2,
+                        dietary_restrictions = $3, message = $4, updated_at = NOW()
+                  WHERE id = $5`,
+                [input.attending, count, dietaryJson, input.message, id],
             );
         } else {
             const inserted = await client.query(
-                `INSERT INTO rsvps (guest_name, email, phone, attending, number_of_guests, dietary_restrictions, message)
-                 VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
-                [guest.guest_name, input.email, input.phone, input.attending, count, dietaryJson, input.message],
+                `INSERT INTO rsvps (guest_name, attending, number_of_guests, dietary_restrictions, message)
+                 VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+                [guest.guest_name, input.attending, count, dietaryJson, input.message],
             );
             id = inserted.rows[0].id;
         }
 
+        // The guest list's own email and phone are the admin's to keep: the form
+        // no longer asks for them, so a reply must not write over what is there.
         await client.query(
             `UPDATE guest_list
-                SET email = $1, phone = $2, rsvp_status = $3,
-                    party_members = COALESCE($4::jsonb, party_members),
+                SET rsvp_status = $1,
+                    party_members = COALESCE($2::jsonb, party_members),
                     updated_at = NOW()
-              WHERE id = $5`,
-            [input.email, input.phone, input.attending ? 'attending' : 'declined',
+              WHERE id = $3`,
+            [input.attending ? 'attending' : 'declined',
              input.resolvedMembers ? JSON.stringify(input.resolvedMembers) : null,
              guest.id],
         );
@@ -185,17 +160,15 @@ function personLines(input: RsvpInput, menu: RsvpMenu): string[] {
         });
 }
 
+/**
+ * Tell the couple a reply came in. The guest gets no confirmation mail of their
+ * own any more: the form stopped asking for an address, and the confirmation
+ * on the page is the receipt.
+ */
 async function sendEmails(input: RsvpInput) {
-    if (!process.env.SMTP_HOST || !process.env.SMTP_USER) return;
+    if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.NOTIFICATION_EMAIL) return;
     const config = getSiteConfig();
-    const couple = config.brideName && config.groomName
-        ? `${config.brideName} & ${config.groomName}`
-        : 'Das Brautpaar';
     const lines = personLines(input, menuOf(config));
-    const linesText = lines.length ? `\n\nEure Angaben:\n${lines.map(l => `- ${l}`).join('\n')}` : '';
-    const linesHtml = lines.length
-        ? `<p>Eure Angaben:</p><ul>${lines.map(l => `<li>${escapeHtml(l)}</li>`).join('')}</ul>`
-        : '';
     const port = parseInt(process.env.SMTP_PORT || '587', 10);
     try {
         const transporter = nodemailer.createTransport({
@@ -206,23 +179,12 @@ async function sendEmails(input: RsvpInput) {
             auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
         });
 
-        const status = input.attending ? 'Zusage' : 'Absage';
         await transporter.sendMail({
-            from: `"${couple.replace(/"/g, '')}" <${process.env.SMTP_USER}>`,
-            to: input.email,
-            subject: 'Wir haben eure Rückmeldung erhalten!',
-            text: `Hallo ${input.guestName},\n\nvielen Dank für eure Rückmeldung zu unserer Hochzeit. Wir haben eure Antwort bestätigt: ${status}.${linesText}\n\nWir können es kaum erwarten, mit euch zu feiern!\n\nHerzliche Grüße\n${couple}`,
-            html: `<h1>Bestätigung eurer Rückmeldung</h1><p>Hallo ${escapeHtml(input.guestName)},</p><p>vielen Dank für eure Rückmeldung zu unserer Hochzeit. Wir haben eure Antwort bestätigt: <strong>${status}</strong>.</p>${linesHtml}<p>Herzliche Grüße<br>${escapeHtml(couple)}</p>`,
+            from: `"Hochzeits-Bot" <${process.env.SMTP_USER}>`,
+            to: process.env.NOTIFICATION_EMAIL,
+            subject: `Neue Rückmeldung von ${input.guestName}`,
+            text: `Name: ${input.guestName}\nZusage: ${input.attending ? 'Ja' : 'Nein'}\nPersonen: ${input.attending ? input.guestCount : 0}\nNachricht: ${input.message ?? ''}${lines.length ? `\n\nAngaben:\n${lines.map(l => `- ${l}`).join('\n')}` : ''}`,
         });
-
-        if (process.env.NOTIFICATION_EMAIL) {
-            await transporter.sendMail({
-                from: `"Hochzeits-Bot" <${process.env.SMTP_USER}>`,
-                to: process.env.NOTIFICATION_EMAIL,
-                subject: `Neue Rückmeldung von ${input.guestName}`,
-                text: `Name: ${input.guestName}\nZusage: ${input.attending ? 'Ja' : 'Nein'}\nPersonen: ${input.attending ? input.guestCount : 0}\nE-Mail: ${input.email}\nTelefon: ${input.phone}\nNachricht: ${input.message ?? ''}${lines.length ? `\n\nAngaben:\n${lines.map(l => `- ${l}`).join('\n')}` : ''}`,
-            });
-        }
     } catch (emailError) {
         console.error('Failed to send email:', emailError);
     }
