@@ -11,7 +11,7 @@ All notable changes to this project are documented here, newest at the top.
 > renders those three as coloured badges. Bump the patch on every deploy, the minor when
 > asked. Entries predating this convention carry a date but no time.
 
-## v0.10.10 — [Unreleased] Rückmeldung ohne E-Mail und Telefon (`claude/festive-einstein-w7skv7`, 2026-12-20 10:51)
+## v0.10.10 — [Released] Rückmeldung ohne E-Mail und Telefon (`claude/festive-einstein-w7skv7`, 2026-12-20 10:51)
 
 „Die E-Mail und Handynummer bei der Rückmeldung brauchen wir nicht.“
 
